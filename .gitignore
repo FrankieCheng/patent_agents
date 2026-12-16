@@ -1,0 +1,25 @@
+# secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*-key.json
+# raw inputs and bulky reports
+inputs/*
+!inputs/README.md
+reports/*
+!reports/README.md
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+tfplan*
+# tools
+__pycache__/
+.coverage
+.coverage.*
+*.pyc
+.venv/
+node_modules/

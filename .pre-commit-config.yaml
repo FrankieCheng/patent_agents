@@ -1,0 +1,21 @@
+# pre-commit (https://pre-commit.com): pip install pre-commit && pre-commit install --hook-type pre-commit --hook-type pre-push
+# Each tool runs only if installed and the project has files it checks; a missing tool is shown as NOT INSTALLED.
+repos:
+  - repo: local
+    hooks:
+      - id: repo-checks-commit
+        name: commit checks (scripts/check.sh --fast)
+        entry: scripts/check.sh --fast
+        language: system
+        pass_filenames: false
+        always_run: true
+        verbose: true   # always show the check summary (pre-commit hides output of passing hooks otherwise)
+        stages: [pre-commit]
+      - id: repo-checks-push
+        name: push checks (scripts/check.sh --push)
+        entry: scripts/check.sh --push
+        language: system
+        pass_filenames: false
+        always_run: true
+        verbose: true
+        stages: [pre-push]

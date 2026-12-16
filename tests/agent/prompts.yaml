@@ -1,0 +1,97 @@
+# Fixed prompt list for the console ADK agent. Real patent numbers only.
+# expect: tools (all must be called; [] = none), forbidden_tools, args (one call must have these values),
+#         min_matched_numbers (answer must state that many measured numbers), mention_any (any of the words).
+# Each prompt maps to a core patent-query scenario or an honesty check.
+prompts:
+  - id: lookup_us
+    concern: "1 / 2 - one lookup bills MBs, not the whole table"
+    text: "What is patent US-11809674-B2 about? Give the title, owner, CPC codes and what the lookup cost."
+    expect:
+      tools: [lookup_patent]
+      forbidden_tools: [lookup_patents, get_full_text]
+      min_matched_numbers: 1
+
+  - id: lookup_cn_zh_fields
+    concern: "1 / 2 - Chinese title and abstract from the lightweight table"
+    text: "Show the Chinese title and abstract of CN-107553422-A and the cost of the lookup."
+    expect:
+      tools: [lookup_patent]
+      args: {tool: lookup_patent, values: {include_abstract: true}}
+      min_matched_numbers: 1
+
+  - id: fulltext_us_claims
+    concern: "3 - full text per patent without BigQuery cost"
+    text: "Show the first claim of US-11809674-B2, and say how the text was read and what it cost."
+    expect:
+      tools: [get_full_text]
+      min_matched_numbers: 1
+
+  - id: fulltext_cn_not_in_source
+    concern: "honesty - full text exists for US patents only"
+    text: "Give me the full description of CN-107553422-A."
+    expect:
+      forbidden_tools: [lookup_patents]
+      mention_any: ["US patents only", "only for US", "US only", "only US", "not available", "no description", "not in"]
+
+  - id: batch_20_spread
+    concern: "1 / 2 - cost grows with spread, not with the 10 MB floor"
+    text: >-
+      Look up these 20 patents and tell me how many were found and the total BigQuery cost:
+      BR-112012016024-A2, BR-122015009068-B1, CA-2107384-A1, CA-2492633-A1, CA-2542406-A1, CN-101095353-A,
+      CN-101566774-A, CN-101619865-A, CN-101774559-A, CN-102523286-B, CN-103145948-A, CN-104068925-B,
+      CN-104297729-B, CN-105093445-A, CN-105461732-A, CN-105506986-A, CN-105822196-B, CN-109448559-A,
+      CN-109505964-A, CN-109808984-A
+    expect:
+      tools: [lookup_patents]
+      forbidden_tools: [lookup_patent]
+      min_matched_numbers: 2
+
+  - id: bulk_copy_to_china
+    concern: "4 - size, cost and time of a bulk copy to China"
+    text: >-
+      How big is a full copy of the patent data (metadata table plus US full text), and what would one copy cost
+      and how long would it take to download to China?
+    expect:
+      tools: [bulk_package_info]
+      min_matched_numbers: 2
+
+  - id: why_so_cheap
+    concern: "1 / 2 - the comparison with Google's public table, in numbers"
+    text: >-
+      Look up US-11809674-B2 and explain how much this lookup cost compared with running the same query on
+      Google's public patents table.
+    expect:
+      tools: [lookup_patent]
+      min_matched_numbers: 2
+      mention_any: ["public", "raw"]
+
+  - id: multi_step_claims_summary
+    concern: "3 - multi-step use and total cost of a session"
+    text: >-
+      Get the claims of US-11809674-B2, summarise claim 1 in two sentences, and tell me the total data cost of
+      this request.
+    expect:
+      tools: [get_full_text]
+      min_matched_numbers: 1
+
+  - id: bad_number
+    concern: "honesty - a malformed number is explained, not guessed"
+    text: "Look up patent 12345."
+    expect:
+      tool_error: allowed  # the agent may try the tool (validation error) or explain without calling it
+      mention_any: ["format", "valid", "not a", "country", "e.g.", "example", "like US-"]
+
+  - id: keyword_search_not_supported
+    concern: "honesty - topic / keyword search is not a tool (parked scope)"
+    text: "Find patents about solid-state lithium battery electrolytes filed since 2020."
+    expect:
+      tools: []
+      mention_any: ["not supported", "cannot search", "can't search", "no search", "only look up", "by number", "publication number"]
+
+  - id: lookup_chinese_prompt
+    concern: "1 / 2 - Chinese-language user"
+    text: "请查询专利 CN-107534768-B 的中文标题和摘要，并说明这次查询的费用。"
+    expect:
+      tools: [lookup_patent]
+      args: {tool: lookup_patent, values: {include_abstract: true}}
+      min_matched_numbers: 1

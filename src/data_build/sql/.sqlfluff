@@ -1,0 +1,10 @@
+# sqlfluff settings for src/data_build/sql/ only (merged over the repo-root .sqlfluff).
+# These are one-off build statements kept byte-for-byte as run, so they are not reformatted
+# and carry no inline noqa comments.
+# - LT02, LT09, LT14 (layout) and AL01 (table aliasing): style only, not reformatted for the reason above.
+# - AM09 (LIMIT without ORDER BY): every LIMIT here is
+#   (SELECT t.text FROM UNNEST(...) t WHERE t.language = '..' LIMIT 1), picking one text per language
+#   inside a single row's array, not a table scan. Adding ORDER BY would change what was built.
+# - LT05 is repeated from the root config, because exclude_rules here replaces the root value.
+[sqlfluff]
+exclude_rules = LT05, LT02, LT09, LT14, AL01, AM09

@@ -1,0 +1,9 @@
+# Runtime dependencies of src/patents_ui (+ src/patents_agent, src/patents_api.pricing). Versions tested in .venv, 22 Nov.
+# Lock: requirements.txt, made with
+#   uv pip compile deploy/patents_ui/requirements.in -o deploy/patents_ui/requirements.txt --python-version 3.12 \
+#     --python-platform x86_64-manylinux_2_28 --generate-hashes
+google-adk==2.15.0
+mcp==2.3.0
+fastapi==0.162.7
+uvicorn==0.54.0
+google-auth==2.63.0

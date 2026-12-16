@@ -1,0 +1,3 @@
+# GRANT ... ON SCHEMA (BigQuery DCL) is valid BigQuery and ran on 3 Dec 2026, but sqlfluff's bigquery dialect cannot
+# parse it yet. Six lines, two GRANT statements, checked by eye.
+src/data_build/v1/sql/61_grant_api.sql

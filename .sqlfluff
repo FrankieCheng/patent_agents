@@ -1,0 +1,14 @@
+# sqlfluff settings (scripts/check.sh). Change the dialect if you do not use BigQuery.
+[sqlfluff]
+dialect = bigquery
+max_line_length = 120
+exclude_rules = LT05
+# Build SQL templates (src/data_build/v1, schema/) use {build} and {static}, filled by build.py. The templater must be
+# set here (sqlfluff ignores it in sub-folder configs); the regex matches only those two names, so other SQL is
+# unaffected. Example values only.
+templater = placeholder
+
+[sqlfluff:templater:placeholder]
+param_regex = \{(?P<param_name>build|static)\}
+build = patents_data_b20261203
+static = patents_data_static

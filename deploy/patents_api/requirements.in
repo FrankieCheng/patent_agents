@@ -1,0 +1,8 @@
+# Runtime dependencies of src/patents_api (versions tested in .venv, 21 Nov 2026).
+# Lock: requirements.txt, made with
+#   uv pip compile deploy/patents_api/requirements.in -o deploy/patents_api/requirements.txt --python-version 3.12
+fastapi==0.162.7
+uvicorn==0.54.0
+mcp==2.3.0
+google-cloud-bigquery==3.47.0
+google-cloud-storage==3.17.1

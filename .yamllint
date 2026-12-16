@@ -1,0 +1,13 @@
+# yamllint settings (scripts/check.sh). Copied skills and plugins under .agents/ are not ours to lint.
+extends: default
+ignore: |
+  .agents/
+  .git/
+  reports/
+  .venv/
+rules:
+  line-length:
+    max: 160
+  document-start: disable
+  truthy:
+    check-keys: false

@@ -1,0 +1,12 @@
+# sqlfluff settings for the v1 build SQL (merged over the repo-root .sqlfluff). Added 3 Dec 2026 on the VM.
+# - The files are templates: build.py fills {build} (one build's dataset) and {static} before running them. The
+#   placeholder templater in the repo-root .sqlfluff substitutes example names so sqlfluff can parse them.
+# - These statements built the live data on 3 Dec 2026 (patents_data_b20261203, patents_data_static) and are kept as
+#   run, not reformatted (same reason as src/data_build/sql/.sqlfluff). The rules below are style or convention
+#   rules (layout, aliasing, capitalisation, join and CTE style) that flagged about 1,000 places; sqlfluff still
+#   parses every file and applies all other rules.
+# - LT05 is repeated from the root config, because exclude_rules here replaces the root value.
+[sqlfluff]
+exclude_rules = LT05, LT01, LT02, LT08, LT09, LT14, AL01, AL03, AL05, AL08, AL10, AM03, AM04, AM05, AM09, CP02, CV02,
+    RF02, RF04, ST07, ST09
+

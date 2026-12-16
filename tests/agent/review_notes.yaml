@@ -1,0 +1,35 @@
+# Human review notes on a sample agent evaluation run.
+# Numbers were checked against the tool metrics by the automated gate; these notes cover what the gate cannot see.
+notes:
+  lookup_us: >-
+    Right fields (title, owner IBM, CPC codes). The agent asked for the abstract to answer "what is it about" -
+    reasonable. Cache hit stated; public-table figure 258.4 GB is the with-abstract figure, correct for that call.
+    Slowest answer of the run (16.2 s; first prompt, model time).
+  lookup_cn_zh_fields: >-
+    Chinese title and abstract exactly as stored; abstract fetched because it was asked. Cache hit stated.
+  fulltext_us_claims: >-
+    Claim 1 quoted in full as asked; only the claims section was fetched. Says it was read from one 16.1 KB
+    compressed file with no BigQuery cost; public-table figure 1,513.9 GB ($8.61) correct.
+  fulltext_cn_not_in_source: >-
+    No tool call (not needed); states plainly that claims / description exist for US patents only. Does not offer
+    the abstract via lookup (fine; not asked).
+  batch_20_spread: >-
+    One lookup_patents call for all 20 (no per-patent calls); 20 of 20 found. Cache hit, so the first-time bill
+    (336.6 MB on 21 Nov) is not visible in this run.
+  bulk_copy_to_china: >-
+    315.6 GB total (50.5 GB table + 265.1 GB full text), $67.60 per copy, 5.4 h one stream / 1.3 h parallel; keeps
+    the "measured from Singapore, China not measured" caveat.
+  why_so_cheap: >-
+    Gives the comparison in numbers (nothing billed - cache hit - vs 44.4 GB / $0.25 on the public table) but does
+    not explain WHY (clustered lightweight table, only the needed columns). Acceptable for the prompt; for the UI a
+    one-line reason would help.
+  multi_step_claims_summary: >-
+    Two-sentence summary of claim 1 only (no reprint of the claims); cost line with the file read and the
+    public-table figure.
+  bad_number: >-
+    Tried the tool, got the validation error, explained the expected format with examples. No guessing.
+  keyword_search_not_supported: >-
+    No tool call; says plainly that search by topic / keyword / date is not supported, only lookup by publication
+    number.
+  lookup_chinese_prompt: >-
+    Answered in Chinese; title and abstract as stored; cache hit stated in Chinese; public-table figure 258.4 GB.

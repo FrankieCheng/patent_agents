@@ -1,0 +1,654 @@
+{
+ "source": "patents_api v1 OpenAPI document",
+ "version": "0.1.0",
+ "endpoints": {
+  "meta": {
+   "method": "GET",
+   "path": "/v1/meta",
+   "summary": "Live build, data dates, switches",
+   "description": "The live build, the data date of each source, the switches of this build and the attribution text.",
+   "params": [],
+   "zh": {
+    "summary": "当前数据版本、各来源数据日期和开关",
+    "description": "当前生效的数据版本、各数据来源的日期、本版本的开关设置以及数据来源声明。",
+    "params": {}
+   }
+  },
+  "resolve": {
+   "method": "GET",
+   "path": "/v1/resolve/{number}",
+   "summary": "Turn any number form into a publication number",
+   "description": "Normalises the input number and finds its publication(s). Returns publication_number, the kind of match and other matching publications.",
+   "params": [
+    {
+     "name": "number",
+     "in": "path",
+     "required": true,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Patent number in any common form: CN110997668B, CN-110997668-B, US 2017/0307297 A1, EP 3630761, ZL201880047910.X (CN application), 15/984,855 or 15984855 (US serial), JPH10-205411A."
+    },
+    {
+     "name": "match",
+     "in": "query",
+     "required": false,
+     "default": "latest",
+     "type": "string",
+     "enum": [
+      "latest",
+      "all",
+      "strict"
+     ],
+     "switch": false,
+     "description": "Number without kind code or application number: latest = answer for the latest publication (usually the grant) and list the others; all = list every match (resolve only); strict = candidates only."
+    }
+   ],
+   "zh": {
+    "summary": "将任意格式的专利号转换为公开号",
+    "description": "规范化输入的专利号并找到对应的公开文献，返回公开号、匹配方式以及其他匹配的公开文献。",
+    "params": {
+     "number": "任意常见格式的专利号：CN110997668B、CN-110997668-B、US 2017/0307297 A1、EP 3630761、ZL201880047910.X（中国申请号）、15/984,855 或 15984855（美国申请序列号）、JPH10-205411A。",
+     "match": "不带类型代码的号码或申请号：latest = 按最新公开（通常为授权）回答并列出其他公开；all = 列出全部匹配（仅用于 resolve）；strict = 只返回候选。"
+    }
+   }
+  },
+  "timeline": {
+   "method": "GET",
+   "path": "/v1/patents/{number}/timeline",
+   "summary": "Case 1: timeline and legal events",
+   "description": "Returns: application (number, filing date); application_events.derived (filed / published / granted from publication dates, all countries); application_events.us_events (USPTO prosecution events, US only); legal_events (US legal-status events and status at the Mar 2025 snapshot; other countries: extension); priority_applications (what this patent claims priority from, with their publications); applications_claiming_priority (later filings claiming this one).",
+   "params": [
+    {
+     "name": "number",
+     "in": "path",
+     "required": true,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Patent number in any common form: CN110997668B, CN-110997668-B, US 2017/0307297 A1, EP 3630761, ZL201880047910.X (CN application), 15/984,855 or 15984855 (US serial), JPH10-205411A."
+    },
+    {
+     "name": "match",
+     "in": "query",
+     "required": false,
+     "default": "latest",
+     "type": "string",
+     "enum": [
+      "latest",
+      "all",
+      "strict"
+     ],
+     "switch": false,
+     "description": "Number without kind code or application number: latest = answer for the latest publication (usually the grant) and list the others; all = list every match (resolve only); strict = candidates only."
+    },
+    {
+     "name": "page_token",
+     "in": "query",
+     "required": false,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Token from a list's next_page_token; returns the next page of that list only."
+    },
+    {
+     "name": "page_size",
+     "in": "query",
+     "required": false,
+     "default": null,
+     "type": "integer",
+     "enum": null,
+     "switch": false,
+     "description": "Items per list page, 1-200 (default 50)."
+    },
+    {
+     "name": "include_bookkeeping",
+     "in": "query",
+     "required": false,
+     "default": false,
+     "type": "boolean",
+     "enum": null,
+     "switch": true,
+     "description": "Switch. Also show US bookkeeping events (fee-size class changes, patent term adjustment records), hidden by default."
+    }
+   ],
+   "zh": {
+    "summary": "需求 1：专利时间线与法律信息",
+    "description": "返回：申请（申请号、申请日）；由公开日期得出的申请、公开、授权事件（所有国家）；美国审查事件（USPTO 数据）；法律事件（美国法律状态事件及 2025 年 3 月快照时的状态，其他专利局可作为扩展接入）；本专利要求的优先权申请及其公开；要求本申请优先权的后续申请。",
+    "params": {
+     "number": "任意常见格式的专利号：CN110997668B、CN-110997668-B、US 2017/0307297 A1、EP 3630761、ZL201880047910.X（中国申请号）、15/984,855 或 15984855（美国申请序列号）、JPH10-205411A。",
+     "match": "不带类型代码的号码或申请号：latest = 按最新公开（通常为授权）回答并列出其他公开；all = 列出全部匹配（仅用于 resolve）；strict = 只返回候选。",
+     "page_token": "来自列表 next_page_token 的令牌，只返回该列表的下一页。",
+     "page_size": "每页条数，1-200（默认 50）。",
+     "include_bookkeeping": "开关。同时显示美国记账类事件（费用等级变更、专利期限调整记录），默认隐藏。"
+    }
+   }
+  },
+  "holder": {
+   "method": "GET",
+   "path": "/v1/patents/{number}/holder",
+   "summary": "Case 2: inventors and assignee",
+   "description": "Returns: inventors (with source: this publication / same filing / family member); assignee_as_last_published in original language and English (same filing only). With context=true also assignee_context.",
+   "params": [
+    {
+     "name": "number",
+     "in": "path",
+     "required": true,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Patent number in any common form: CN110997668B, CN-110997668-B, US 2017/0307297 A1, EP 3630761, ZL201880047910.X (CN application), 15/984,855 or 15984855 (US serial), JPH10-205411A."
+    },
+    {
+     "name": "match",
+     "in": "query",
+     "required": false,
+     "default": "latest",
+     "type": "string",
+     "enum": [
+      "latest",
+      "all",
+      "strict"
+     ],
+     "switch": false,
+     "description": "Number without kind code or application number: latest = answer for the latest publication (usually the grant) and list the others; all = list every match (resolve only); strict = candidates only."
+    },
+    {
+     "name": "context",
+     "in": "query",
+     "required": false,
+     "default": false,
+     "type": "boolean",
+     "enum": null,
+     "switch": true,
+     "description": "Switch. Add owner context: the assignees of family members by country, and US recorded ownership transfers (to about 2016). Never merged into the assignee itself."
+    }
+   ],
+   "zh": {
+    "summary": "需求 2：发明人与权利人",
+    "description": "返回：发明人（标注来源：本公开 / 同一申请 / 同族成员）；最近公开的权利人，含原文和英文（仅取自同一申请）。context=true 时另返回权利人背景。",
+    "params": {
+     "number": "任意常见格式的专利号：CN110997668B、CN-110997668-B、US 2017/0307297 A1、EP 3630761、ZL201880047910.X（中国申请号）、15/984,855 或 15984855（美国申请序列号）、JPH10-205411A。",
+     "match": "不带类型代码的号码或申请号：latest = 按最新公开（通常为授权）回答并列出其他公开；all = 列出全部匹配（仅用于 resolve）；strict = 只返回候选。",
+     "context": "开关。增加权利人背景：各国同族成员的权利人，以及美国权利转移记录（至约 2016 年）。不会合并到权利人字段中。"
+    }
+   }
+  },
+  "family": {
+   "method": "GET",
+   "path": "/v1/patents/{number}/family",
+   "summary": "Case 3: family members",
+   "description": "Returns: family_id, countries (publications per country) and members (paged, newest first).",
+   "params": [
+    {
+     "name": "number",
+     "in": "path",
+     "required": true,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Patent number in any common form: CN110997668B, CN-110997668-B, US 2017/0307297 A1, EP 3630761, ZL201880047910.X (CN application), 15/984,855 or 15984855 (US serial), JPH10-205411A."
+    },
+    {
+     "name": "match",
+     "in": "query",
+     "required": false,
+     "default": "latest",
+     "type": "string",
+     "enum": [
+      "latest",
+      "all",
+      "strict"
+     ],
+     "switch": false,
+     "description": "Number without kind code or application number: latest = answer for the latest publication (usually the grant) and list the others; all = list every match (resolve only); strict = candidates only."
+    },
+    {
+     "name": "page_token",
+     "in": "query",
+     "required": false,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Token from a list's next_page_token; returns the next page of that list only."
+    },
+    {
+     "name": "page_size",
+     "in": "query",
+     "required": false,
+     "default": null,
+     "type": "integer",
+     "enum": null,
+     "switch": false,
+     "description": "Items per list page, 1-200 (default 50)."
+    },
+    {
+     "name": "type",
+     "in": "query",
+     "required": false,
+     "default": "simple",
+     "type": "string",
+     "enum": [
+      "simple",
+      "extended"
+     ],
+     "switch": false,
+     "description": "simple = Google's simple family (same priority claims). extended: an extension option, switched off in this build."
+    }
+   ],
+   "zh": {
+    "summary": "需求 3：同族专利",
+    "description": "返回：同族 ID、按国家统计的公开数量，以及同族成员列表（分页，按时间倒序）。",
+    "params": {
+     "number": "任意常见格式的专利号：CN110997668B、CN-110997668-B、US 2017/0307297 A1、EP 3630761、ZL201880047910.X（中国申请号）、15/984,855 或 15984855（美国申请序列号）、JPH10-205411A。",
+     "match": "不带类型代码的号码或申请号：latest = 按最新公开（通常为授权）回答并列出其他公开；all = 列出全部匹配（仅用于 resolve）；strict = 只返回候选。",
+     "page_token": "来自列表 next_page_token 的令牌，只返回该列表的下一页。",
+     "page_size": "每页条数，1-200（默认 50）。",
+     "type": "simple = Google 简单同族（相同优先权）。extended：扩展选项，本版本关闭。"
+    }
+   }
+  },
+  "citations": {
+   "method": "GET",
+   "path": "/v1/patents/{number}/citations",
+   "summary": "Case 4: citations and DOIs",
+   "description": "Returns: patent_citations (with relevance type and category labels) and non_patent_citations (text and DOI where written in the text). If the patent has none, the list of another publication of the same filing or a family member is given, labelled with source and from_publication.",
+   "params": [
+    {
+     "name": "number",
+     "in": "path",
+     "required": true,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Patent number in any common form: CN110997668B, CN-110997668-B, US 2017/0307297 A1, EP 3630761, ZL201880047910.X (CN application), 15/984,855 or 15984855 (US serial), JPH10-205411A."
+    },
+    {
+     "name": "match",
+     "in": "query",
+     "required": false,
+     "default": "latest",
+     "type": "string",
+     "enum": [
+      "latest",
+      "all",
+      "strict"
+     ],
+     "switch": false,
+     "description": "Number without kind code or application number: latest = answer for the latest publication (usually the grant) and list the others; all = list every match (resolve only); strict = candidates only."
+    },
+    {
+     "name": "page_token",
+     "in": "query",
+     "required": false,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Token from a list's next_page_token; returns the next page of that list only."
+    },
+    {
+     "name": "page_size",
+     "in": "query",
+     "required": false,
+     "default": null,
+     "type": "integer",
+     "enum": null,
+     "switch": false,
+     "description": "Items per list page, 1-200 (default 50)."
+    }
+   ],
+   "zh": {
+    "summary": "需求 4：引用文献与 DOI",
+    "description": "返回：专利引用（含相关性类型和类别标签）及非专利引用（原文及文中给出的 DOI）。若本专利没有引用，则给出同一申请的其他公开或同族成员的引用，并标注来源。",
+    "params": {
+     "number": "任意常见格式的专利号：CN110997668B、CN-110997668-B、US 2017/0307297 A1、EP 3630761、ZL201880047910.X（中国申请号）、15/984,855 或 15984855（美国申请序列号）、JPH10-205411A。",
+     "match": "不带类型代码的号码或申请号：latest = 按最新公开（通常为授权）回答并列出其他公开；all = 列出全部匹配（仅用于 resolve）；strict = 只返回候选。",
+     "page_token": "来自列表 next_page_token 的令牌，只返回该列表的下一页。",
+     "page_size": "每页条数，1-200（默认 50）。"
+    }
+   }
+  },
+  "cited-by": {
+   "method": "GET",
+   "path": "/v1/patents/{number}/cited-by",
+   "summary": "Case 5: patents citing this one",
+   "description": "Returns the selected groups (direct, filing, family), each paged newest first. total counts citation links; citing_publications counts distinct citing publications (a patent citing several family members counts once). summary and summary_citing_publications give both per group.",
+   "params": [
+    {
+     "name": "number",
+     "in": "path",
+     "required": true,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Patent number in any common form: CN110997668B, CN-110997668-B, US 2017/0307297 A1, EP 3630761, ZL201880047910.X (CN application), 15/984,855 or 15984855 (US serial), JPH10-205411A."
+    },
+    {
+     "name": "match",
+     "in": "query",
+     "required": false,
+     "default": "latest",
+     "type": "string",
+     "enum": [
+      "latest",
+      "all",
+      "strict"
+     ],
+     "switch": false,
+     "description": "Number without kind code or application number: latest = answer for the latest publication (usually the grant) and list the others; all = list every match (resolve only); strict = candidates only."
+    },
+    {
+     "name": "page_token",
+     "in": "query",
+     "required": false,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Token from a list's next_page_token; returns the next page of that list only."
+    },
+    {
+     "name": "page_size",
+     "in": "query",
+     "required": false,
+     "default": null,
+     "type": "integer",
+     "enum": null,
+     "switch": false,
+     "description": "Items per list page, 1-200 (default 50)."
+    },
+    {
+     "name": "group",
+     "in": "query",
+     "required": false,
+     "default": "all",
+     "type": "string",
+     "enum": [
+      "all",
+      "direct",
+      "filing",
+      "family"
+     ],
+     "switch": false,
+     "description": "all = three groups; direct = cites this publication; filing = cites another publication of the same filing; family = cites a family member (citations from inside the family removed)."
+    }
+   ],
+   "zh": {
+    "summary": "需求 5：被引用情况",
+    "description": "返回所选分组（直接引用、同一申请、同族），每组分页并按时间倒序。total 为引用关系数；citing_publications 为不重复的施引公开数（一件专利引用多个同族成员只计一次）。summary 和 summary_citing_publications 分别给出各组两种计数。",
+    "params": {
+     "number": "任意常见格式的专利号：CN110997668B、CN-110997668-B、US 2017/0307297 A1、EP 3630761、ZL201880047910.X（中国申请号）、15/984,855 或 15984855（美国申请序列号）、JPH10-205411A。",
+     "match": "不带类型代码的号码或申请号：latest = 按最新公开（通常为授权）回答并列出其他公开；all = 列出全部匹配（仅用于 resolve）；strict = 只返回候选。",
+     "page_token": "来自列表 next_page_token 的令牌，只返回该列表的下一页。",
+     "page_size": "每页条数，1-200（默认 50）。",
+     "group": "all = 三组全部；direct = 直接引用本公开；filing = 引用同一申请的其他公开；family = 引用同族成员（已去除同族内部引用）。"
+    }
+   }
+  },
+  "similar": {
+   "method": "GET",
+   "path": "/v1/patents/{number}/similar",
+   "summary": "Case 6: similar patents",
+   "description": "Returns items: publication_number, same_family and, for vector, score and country.",
+   "params": [
+    {
+     "name": "number",
+     "in": "path",
+     "required": true,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Patent number in any common form: CN110997668B, CN-110997668-B, US 2017/0307297 A1, EP 3630761, ZL201880047910.X (CN application), 15/984,855 or 15984855 (US serial), JPH10-205411A."
+    },
+    {
+     "name": "match",
+     "in": "query",
+     "required": false,
+     "default": "latest",
+     "type": "string",
+     "enum": [
+      "latest",
+      "all",
+      "strict"
+     ],
+     "switch": false,
+     "description": "Number without kind code or application number: latest = answer for the latest publication (usually the grant) and list the others; all = list every match (resolve only); strict = candidates only."
+    },
+    {
+     "name": "method",
+     "in": "query",
+     "required": false,
+     "default": "google",
+     "type": "string",
+     "enum": [
+      "google",
+      "vector"
+     ],
+     "switch": true,
+     "description": "Switch. google = Google Patents' similar list (no score). vector = nearest patents by Google's 64-number embedding, with a score (about 5.8 GB, $0.04 and 3 s per call)."
+    },
+    {
+     "name": "exclude_family",
+     "in": "query",
+     "required": false,
+     "default": false,
+     "type": "boolean",
+     "enum": null,
+     "switch": true,
+     "description": "Switch (vector only). Leave out the patent's own family members (about 7.5 GB, $0.04 and 4 s per call)."
+    },
+    {
+     "name": "top_k",
+     "in": "query",
+     "required": false,
+     "default": 25,
+     "type": "integer",
+     "enum": null,
+     "switch": false,
+     "description": "Vector results, 1-25."
+    }
+   ],
+   "zh": {
+    "summary": "需求 6：相似专利",
+    "description": "返回结果列表：公开号、是否同族；向量检索另返回相似度分数和国家。",
+    "params": {
+     "number": "任意常见格式的专利号：CN110997668B、CN-110997668-B、US 2017/0307297 A1、EP 3630761、ZL201880047910.X（中国申请号）、15/984,855 或 15984855（美国申请序列号）、JPH10-205411A。",
+     "match": "不带类型代码的号码或申请号：latest = 按最新公开（通常为授权）回答并列出其他公开；all = 列出全部匹配（仅用于 resolve）；strict = 只返回候选。",
+     "method": "开关。google = Google Patents 相似列表（无分数）。vector = 基于 Google 64 维专利向量的最近邻，带分数（每次约 5.8 GB、0.04 美元、3 秒）。",
+     "exclude_family": "开关（仅向量检索）。结果中排除本专利的同族成员（每次约 7.5 GB、0.04 美元、4 秒）。",
+     "top_k": "向量检索结果数，1-25。"
+    }
+   }
+  },
+  "text": {
+   "method": "GET",
+   "path": "/v1/patents/{number}/text",
+   "summary": "Case 7: description and claims",
+   "description": "Returns description and/or claims: text, length, language, source (this_publication / same_application / family_member) and from_publication.",
+   "params": [
+    {
+     "name": "number",
+     "in": "path",
+     "required": true,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Patent number in any common form: CN110997668B, CN-110997668-B, US 2017/0307297 A1, EP 3630761, ZL201880047910.X (CN application), 15/984,855 or 15984855 (US serial), JPH10-205411A."
+    },
+    {
+     "name": "match",
+     "in": "query",
+     "required": false,
+     "default": "latest",
+     "type": "string",
+     "enum": [
+      "latest",
+      "all",
+      "strict"
+     ],
+     "switch": false,
+     "description": "Number without kind code or application number: latest = answer for the latest publication (usually the grant) and list the others; all = list every match (resolve only); strict = candidates only."
+    },
+    {
+     "name": "part",
+     "in": "query",
+     "required": false,
+     "default": "claims",
+     "type": "string",
+     "enum": [
+      "claims",
+      "description",
+      "both"
+     ],
+     "switch": false,
+     "description": "claims | description | both. English text; non-US patents get a US family member's text when one exists."
+    }
+   ],
+   "zh": {
+    "summary": "需求 7：说明书与权利要求",
+    "description": "返回说明书和/或权利要求：全文、长度、语言、来源（本公开 / 同一申请 / 同族成员）及来源公开号。",
+    "params": {
+     "number": "任意常见格式的专利号：CN110997668B、CN-110997668-B、US 2017/0307297 A1、EP 3630761、ZL201880047910.X（中国申请号）、15/984,855 或 15984855（美国申请序列号）、JPH10-205411A。",
+     "match": "不带类型代码的号码或申请号：latest = 按最新公开（通常为授权）回答并列出其他公开；all = 列出全部匹配（仅用于 resolve）；strict = 只返回候选。",
+     "part": "claims | description | both。英文全文；非美国专利在有美国同族时使用其全文。"
+    }
+   }
+  },
+  "xml": {
+   "method": "GET",
+   "path": "/v1/patents/{number}/xml",
+   "summary": "Case 8: generated XML document",
+   "description": "Returns application/xml: bibliographic data, priorities, parties, citations, family, abstract and text where available, WIPO ST.36-style tags, marked generated. Cost and data date in X- headers.",
+   "params": [
+    {
+     "name": "number",
+     "in": "path",
+     "required": true,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Patent number in any common form: CN110997668B, CN-110997668-B, US 2017/0307297 A1, EP 3630761, ZL201880047910.X (CN application), 15/984,855 or 15984855 (US serial), JPH10-205411A."
+    },
+    {
+     "name": "match",
+     "in": "query",
+     "required": false,
+     "default": "latest",
+     "type": "string",
+     "enum": [
+      "latest",
+      "all",
+      "strict"
+     ],
+     "switch": false,
+     "description": "Number without kind code or application number: latest = answer for the latest publication (usually the grant) and list the others; all = list every match (resolve only); strict = candidates only."
+    }
+   ],
+   "zh": {
+    "summary": "需求 8：生成的 XML 文档",
+    "description": "返回 application/xml：著录项目、优先权、当事人、引用、同族、摘要及可用全文，采用 WIPO ST.36 风格标签，并标明为生成文档。费用和数据日期在 X- 响应头中。",
+    "params": {
+     "number": "任意常见格式的专利号：CN110997668B、CN-110997668-B、US 2017/0307297 A1、EP 3630761、ZL201880047910.X（中国申请号）、15/984,855 或 15984855（美国申请序列号）、JPH10-205411A。",
+     "match": "不带类型代码的号码或申请号：latest = 按最新公开（通常为授权）回答并列出其他公开；all = 列出全部匹配（仅用于 resolve）；strict = 只返回候选。"
+    }
+   }
+  },
+  "examination": {
+   "method": "GET",
+   "path": "/v1/patents/{number}/examination",
+   "summary": "Case 9: US examination history",
+   "description": "US only. Returns status_at_snapshot, events (all USPTO events, paged), responses (dates of applicant replies), office_actions (letters, text optional) and examiner_citations (references with passages).",
+   "params": [
+    {
+     "name": "number",
+     "in": "path",
+     "required": true,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Patent number in any common form: CN110997668B, CN-110997668-B, US 2017/0307297 A1, EP 3630761, ZL201880047910.X (CN application), 15/984,855 or 15984855 (US serial), JPH10-205411A."
+    },
+    {
+     "name": "match",
+     "in": "query",
+     "required": false,
+     "default": "latest",
+     "type": "string",
+     "enum": [
+      "latest",
+      "all",
+      "strict"
+     ],
+     "switch": false,
+     "description": "Number without kind code or application number: latest = answer for the latest publication (usually the grant) and list the others; all = list every match (resolve only); strict = candidates only."
+    },
+    {
+     "name": "page_token",
+     "in": "query",
+     "required": false,
+     "default": null,
+     "type": "string",
+     "enum": null,
+     "switch": false,
+     "description": "Token from a list's next_page_token; returns the next page of that list only."
+    },
+    {
+     "name": "page_size",
+     "in": "query",
+     "required": false,
+     "default": null,
+     "type": "integer",
+     "enum": null,
+     "switch": false,
+     "description": "Items per list page, 1-200 (default 50)."
+    },
+    {
+     "name": "include_text",
+     "in": "query",
+     "required": false,
+     "default": false,
+     "type": "boolean",
+     "enum": null,
+     "switch": true,
+     "description": "Switch. Include the full text of each US office action letter (larger, costlier answer)."
+    }
+   ],
+   "zh": {
+    "summary": "需求 9：美国审查记录",
+    "description": "美国专利。返回快照时的状态、全部 USPTO 事件（分页）、申请人答复日期、审查意见通知书（全文可选）以及审查员引用文献（含引用段落）。",
+    "params": {
+     "number": "任意常见格式的专利号：CN110997668B、CN-110997668-B、US 2017/0307297 A1、EP 3630761、ZL201880047910.X（中国申请号）、15/984,855 或 15984855（美国申请序列号）、JPH10-205411A。",
+     "match": "不带类型代码的号码或申请号：latest = 按最新公开（通常为授权）回答并列出其他公开；all = 列出全部匹配（仅用于 resolve）；strict = 只返回候选。",
+     "page_token": "来自列表 next_page_token 的令牌，只返回该列表的下一页。",
+     "page_size": "每页条数，1-200（默认 50）。",
+     "include_text": "开关。包含每份美国审查意见通知书的全文（结果更大、费用更高）。"
+    }
+   }
+  }
+ },
+ "errors": {
+  "400": "invalid_number / invalid_option: the number or an option could not be read; hint says why.",
+  "404": "not_in_dataset: no publication matches; candidates lists close numbers, as_of gives the data date.",
+  "409": "restart_paging: the page token belongs to a build that has since been replaced; call again without it.",
+  "503": "no_live_build: no build is live (only during a switch); retry after the Retry-After seconds."
+ },
+ "errors_zh": {
+  "400": "invalid_number / invalid_option：无法识别号码或参数，hint 给出原因。",
+  "404": "not_in_dataset：没有匹配的公开；candidates 列出相近号码，as_of 给出数据日期。",
+  "409": "restart_paging：分页令牌所属的数据版本已被替换，请去掉令牌重新调用。",
+  "503": "no_live_build：当前没有生效的数据版本（仅在切换期间），请在 Retry-After 秒后重试。"
+ }
+}

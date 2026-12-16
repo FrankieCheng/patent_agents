@@ -1,0 +1,22 @@
+# Tool settings (used by scripts/check.sh and the git hooks). Add your project metadata above or below.
+
+[tool.ruff]
+line-length = 120
+extend-exclude = [".agents", "reports", "notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S"]   # pycodestyle, pyflakes, imports, bugbear, security (bandit rules)
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]                     # assert is fine in tests
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+explicit_package_bases = true             # src/x.py is module src.x (no __init__.py needed)
+exclude = ["^\\.agents/", "^reports/", "^notebooks/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]                         # tests import project code as src.<module>
+addopts = "--cov=src --cov-report=term-missing --cov-fail-under=70"   # coverage pass mark (needs pytest-cov)

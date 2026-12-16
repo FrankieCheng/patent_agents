@@ -1,0 +1,9 @@
+# Upload only what the service images need (gcloud builds submit): patents API and demo UI.
+/*
+!/deploy/
+!/src/
+/src/*
+!/src/patents_api/
+!/src/patents_agent/
+!/src/patents_ui/
+__pycache__/

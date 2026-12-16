@@ -1,0 +1,13 @@
+# Build and push the Patents API image. Run from the repo root:
+#   gcloud builds submit --project your-gcp-project --region us-central1 \
+#     --config deploy/patents_api/cloudbuild.yaml --substitutions _TAG=$(git rev-parse --short HEAD) .
+substitutions:
+  _IMAGE: us-central1-docker.pkg.dev/your-gcp-project/services/patents-api
+  _TAG: dev
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "deploy/patents_api/Dockerfile", "-t", "${_IMAGE}:${_TAG}", "."]
+images:
+  - ${_IMAGE}:${_TAG}
+options:
+  logging: CLOUD_LOGGING_ONLY
