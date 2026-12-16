@@ -188,9 +188,11 @@ def create_app() -> FastAPI:
     app_log.addHandler(handler)
     app_log.setLevel(logging.INFO)
     app_log.propagate = False
-    project = os.environ.get("PATENTS_PROJECT", "your-gcp-project")  # billing project; table and bucket are in store.Config
+    project = os.environ.get("PATENTS_PROJECT", "your-gcp-project")
+    bucket = os.environ.get("PATENTS_FULLTEXT_BUCKET", f"{project}-fulltext")
+    table = os.environ.get("PATENTS_META_TABLE", f"{project}.patents_data.publications_meta")
     from src.patents_api.v1.data import Data
 
     bq, gcs = bigquery.Client(project=project), storage.Client(project=project)
-    store = PatentStore(bq, gcs, Config(project=project))
-    return build_app(PatentService(store), V1Service(Data(bq, gcs, project=project)))
+    store = PatentStore(bq, gcs, Config(project=project, table=table, bucket=bucket))
+    return build_app(PatentService(store), V1Service(Data(bq, gcs, project=project, text_bucket=bucket)))

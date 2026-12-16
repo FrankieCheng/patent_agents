@@ -134,10 +134,12 @@ class Data:
         gcs: StorageClient | None = None,
         project: str = PROJECT,
         build_override: str | None = None,
+        text_bucket: str | None = None,
     ) -> None:
         self._bq = bq
         self._gcs = gcs
         self.project = project
+        self._text_bucket = text_bucket or os.environ.get("PATENTS_FULLTEXT_BUCKET") or TEXT_BUCKET
         self._override = build_override if build_override is not None else os.environ.get("PATENTS_BUILD_ID") or None
         self._build: BuildInfo | None = None
         self._build_at = 0.0
@@ -224,7 +226,7 @@ class Data:
         """One US patent's text file (gzip JSON). None if it does not exist."""
         if self._gcs is None:
             return None
-        blob = self._gcs.bucket(TEXT_BUCKET).blob(f"{TEXT_PREFIX}{publication_number}.json.gz")
+        blob = self._gcs.bucket(self._text_bucket).blob(f"{TEXT_PREFIX}{publication_number}.json.gz")
         with usage._lock:
             usage.files_read += 1
         try:

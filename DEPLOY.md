@@ -8,6 +8,8 @@ Simple step-by-step `gcloud` commands to deploy the Patent Data API, Explorer UI
 export PROJECT_ID="your-gcp-project"
 export REGION="us-central1"
 export BUCKET="${PROJECT_ID}-fulltext"
+export PATENTS_PROJECT="$PROJECT_ID"
+export PATENTS_FULLTEXT_BUCKET="$BUCKET"
 
 gcloud auth login
 gcloud auth application-default login
@@ -25,6 +27,7 @@ gcloud services enable \
 Replace the placeholder project/bucket defaults in the source files with your project ID before building:
 
 ```bash
+# Linux (GNU sed); on macOS use `sed -i ''` instead of `sed -i`
 find src deploy infra tests -type f \( -name '*.py' -o -name '*.sql' -o -name '*.yaml' -o -name '*.tf' \) \
   -exec sed -i "s/your-gcp-project/${PROJECT_ID}/g" {} +
 ```
@@ -72,17 +75,22 @@ Install Python dependencies locally (or in a `.venv`) to run the BigQuery build 
 pip install google-cloud-bigquery google-cloud-storage
 ```
 
-Run the v1 BigQuery build (`--dry <step>` previews bytes billed first):
+Run the control dataset, lightweight metadata table, and v1 BigQuery build (`--dry <step>` previews bytes billed first):
 
 ```bash
 export BUILD_ID="patents_data_b$(date -u +%Y%m%d)"
 
-# 1. Static tables (once)
+# 1. Control dataset (`patents_data`, required before `build_log_table`) and lightweight table
+#    (used by `/v1/data-facts`, `/v1/bulk-package-info`, and the chat agent's lookup tools)
+python3 src/data_build/bq_run.py --sql-file src/data_build/sql/00_dataset.sql
+python3 src/data_build/bq_run.py --sql-file src/data_build/sql/10_publications_meta.sql
+
+# 2. Static tables (once)
 for step in static_dataset static_tables us_events us_transfers event_codes; do
   python3 src/data_build/v1/build.py --run "$step"
 done
 
-# 2. Core build dataset + tables
+# 3. Core v1 build dataset + tables
 for step in build_dataset build_tables build_log_table \
   src res publications_meta links publication_lists lookup_tables \
   cited_by_groups claimed_by us_office_actions \
@@ -90,16 +98,15 @@ for step in build_dataset build_tables build_log_table \
   python3 src/data_build/v1/build.py --build "$BUILD_ID" --run "$step"
 done
 
-# 3. Optional: enable vector search (case 6)
+# 4. Optional: enable vector search (case 6)
 # for step in embeddings vector_index check_vector_index switch_embeddings_on; do
 #   python3 src/data_build/v1/build.py --build "$BUILD_ID" --run "$step"
 # done
 ```
 
-Export US full text and split into per-patent `.json.gz` files in GCS:
+Export US full text, split into per-patent `.json.gz` files in GCS, and write the build manifest:
 
 ```bash
-python3 src/data_build/bq_run.py --sql-file src/data_build/sql/00_dataset.sql
 python3 src/data_build/bq_run.py --sql-file src/data_build/sql/20_export_us_fulltext.sql
 
 gcloud builds submit src/data_build/job \
@@ -114,6 +121,10 @@ gcloud run jobs create perpatent \
   --set-env-vars="BUCKET=${BUCKET},SRC_PREFIX=export_full/us-,DST_PREFIX=perpatent/US/,STATS_PREFIX=stats/v1/"
 
 gcloud run jobs execute perpatent --region="$REGION" --wait
+
+# Verify per-patent object count and write gs://${BUCKET}/manifest/perpatent_US.json
+# (required by `/v1/data-facts` and `/v1/bulk-package-info`)
+python3 src/data_build/job_stats.py v1 --write-manifest
 
 # Clean up temporary export shards after verifying job_stats
 gcloud storage rm -r "gs://${BUCKET}/export_full/"
@@ -134,7 +145,7 @@ gcloud run deploy patents-api \
   --no-allow-unauthenticated \
   --memory=1Gi \
   --timeout=60 \
-  --set-env-vars="PATENTS_PROJECT=${PROJECT_ID}"
+  --set-env-vars="PATENTS_PROJECT=${PROJECT_ID},PATENTS_FULLTEXT_BUCKET=${BUCKET}"
 
 export API_URL=$(gcloud run services describe patents-api --region="$REGION" --format='value(status.url)')
 ```
@@ -171,7 +182,14 @@ export UI_URL=$(gcloud run services describe patents-ui --region="$REGION" --for
 
 ```bash
 TOKEN=$(gcloud auth print-identity-token)
+# 1. Verify lightweight table + GCS manifest (agent / summary path)
 curl -fsS -H "Authorization: Bearer $TOKEN" "${API_URL}/v1/data-facts" | head -c 300
 echo ""
-echo "Explorer UI: ${UI_URL}/explorer.html"
+# 2. Verify live v1 build + sample timeline & US full-text endpoints
+curl -fsS -H "Authorization: Bearer $TOKEN" "${API_URL}/v1/meta" | head -c 300
+echo ""
+curl -fsS -H "Authorization: Bearer $TOKEN" "${API_URL}/v1/patents/US-10519146-B2/text?part=claims" | head -c 300
+echo ""
+echo "Agent Demo UI: ${UI_URL}/"
+echo "Explorer UI:   ${UI_URL}/explorer.html"
 ```

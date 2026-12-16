@@ -19,11 +19,11 @@ Sample integration layer for querying Google Cloud Public Patent Data (`patents-
 
 1. Follow `DEPLOY.md` for step-by-step `gcloud` deployment (APIs, BigQuery build, GCS full-text export, and Cloud Run services).
 2. Set your GCP project and bucket in environment variables (see `.env.example`, `src/patents_api/README.md`, and `src/patents_ui/README.md`).
-2. Run unit tests:
+3. Run unit tests:
    ```bash
    pytest tests/unit
    ```
-3. Run quality checks:
+4. Run quality checks:
    ```bash
    bash scripts/check.sh --push
    ```
